@@ -1,11 +1,11 @@
 {
   "version": "2.0.0",
-  "timestamp": "2026-11-27T21:17:20.564Z",
+  "timestamp": "2026-11-28T21:28:31.232Z",
   "startPoint": {
-    "x": 47.70216715777362,
-    "y": 9.091834315547235,
-    "headingDeg": 90,
-    "locked": false
+    "x": 23.11978920614794,
+    "y": 8.97073519852772,
+    "locked": false,
+    "headingDeg": 180
   },
   "lines": [
     {
@@ -19,13 +19,13 @@
       "waitAfterName": "",
       "kind": "atomic",
       "endPoint": {
-        "x": 10.36184939631709,
-        "y": 8.704471976668742
+        "x": 11.5,
+        "y": 8.825560007071303
       },
       "controlPoints": [],
       "heading": {
         "type": "constant",
-        "startDeg": 90,
+        "startDeg": 180,
         "endDeg": 180,
         "degrees": 180,
         "reverse": false,
@@ -46,19 +46,26 @@
       }
     },
     {
+      "id": "line-claude-p1back",
+      "color": "#59a14f",
+      "name": "Path 1 back",
+      "locked": false,
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": "",
       "kind": "atomic",
-      "id": "line-mwzg4bfi-f2zlv8",
       "endPoint": {
-        "x": 37.03304598278728,
-        "y": 8.622757429074687
+        "x": 19.5,
+        "y": 8.825560007071303
       },
       "controlPoints": [],
       "heading": {
-        "type": "linear",
-        "reverse": true,
-        "degrees": 0,
+        "type": "constant",
         "startDeg": 180,
         "endDeg": 180,
+        "degrees": 180,
+        "reverse": false,
         "piecewiseHeading": {
           "segments": [
             {
@@ -73,33 +80,29 @@
             }
           ]
         }
-      },
+      }
+    },
+    {
+      "id": "line-claude-p1again",
       "color": "#f28e2b",
+      "name": "Path 1 again",
       "locked": false,
       "waitBeforeMs": 0,
       "waitAfterMs": 0,
       "waitBeforeName": "",
-      "waitAfterName": ""
-    },
-    {
+      "waitAfterName": "",
       "kind": "atomic",
-      "id": "line-mwzg580i-rzqw53",
       "endPoint": {
-        "x": 12.361086936539994,
-        "y": 46.71562006157268
+        "x": 11.5,
+        "y": 8.825560007071303
       },
-      "controlPoints": [
-        {
-          "x": 42.457880838130016,
-          "y": 46.373212304806856
-        }
-      ],
+      "controlPoints": [],
       "heading": {
-        "type": "linear",
-        "reverse": true,
-        "degrees": 0,
+        "type": "constant",
         "startDeg": 180,
         "endDeg": 180,
+        "degrees": 180,
+        "reverse": false,
         "piecewiseHeading": {
           "segments": [
             {
@@ -114,29 +117,30 @@
             }
           ]
         }
-      },
-      "color": "#b07aa1",
+      }
+    },
+    {
+      "id": "line-mwzg6jv8-1l4rsf",
+      "color": "#4e79a7",
+      "name": "",
       "locked": false,
       "waitBeforeMs": 0,
       "waitAfterMs": 0,
       "waitBeforeName": "",
-      "waitAfterName": ""
-    },
-    {
+      "waitAfterName": "",
       "kind": "atomic",
-      "id": "line-mwzg6jv8-1l4rsf",
       "endPoint": {
-        "x": 46.2756569863767,
-        "y": 123.51894220984178
+        "x": 30.04887420352459,
+        "y": 127.2729095145857
       },
       "controlPoints": [
         {
-          "x": 36.18929155400373,
-          "y": 55.25766927023344
+          "x": 32.651889127109726,
+          "y": 44.80817678095872
         },
         {
-          "x": 4.083880526474654,
-          "y": 112.85743487299982
+          "x": 30.429957812379698,
+          "y": 101.8183715984312
         }
       ],
       "heading": {
@@ -159,22 +163,28 @@
             }
           ]
         }
-      },
-      "color": "#4e79a7",
-      "locked": false,
-      "waitBeforeMs": 0,
-      "waitAfterMs": 0,
-      "waitBeforeName": "",
-      "waitAfterName": ""
+      }
     },
     {
-      "kind": "atomic",
       "id": "line-mwzgaiqk-xfjsao",
+      "color": "#9c755f",
+      "name": "",
+      "locked": false,
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": "",
+      "kind": "atomic",
       "endPoint": {
-        "x": 46.70201385890284,
-        "y": 129.85279538116745
+        "x": 47.912971769247136,
+        "y": 127.95314505776638
       },
-      "controlPoints": [],
+      "controlPoints": [
+        {
+          "x": 41.612171831853054,
+          "y": 110.66947732842853
+        }
+      ],
       "heading": {
         "type": "linear",
         "reverse": true,
@@ -195,20 +205,21 @@
             }
           ]
         }
-      },
-      "color": "#9c755f",
-      "locked": false,
-      "waitBeforeMs": 0,
-      "waitAfterMs": 0,
-      "waitBeforeName": "",
-      "waitAfterName": ""
+      }
     },
     {
+      "id": "line-claude-p5back",
+      "color": "#59a14f",
+      "name": "Flower back",
+      "locked": false,
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": "",
       "kind": "atomic",
-      "id": "line-mwzgbjue-gy9jnq",
       "endPoint": {
-        "x": 12.200682284528847,
-        "y": 120.63382170780964
+        "x": 48.11067549699384,
+        "y": 119.9423283540973
       },
       "controlPoints": [],
       "heading": {
@@ -231,13 +242,128 @@
             }
           ]
         }
-      },
-      "color": "#e15759",
+      }
+    },
+    {
+      "id": "line-claude-p5again",
+      "color": "#f28e2b",
+      "name": "Flower again",
       "locked": false,
       "waitBeforeMs": 0,
       "waitAfterMs": 0,
       "waitBeforeName": "",
-      "waitAfterName": ""
+      "waitAfterName": "",
+      "kind": "atomic",
+      "endPoint": {
+        "x": 48.397357150708245,
+        "y": 128.07423863147744
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "linear",
+        "reverse": true,
+        "degrees": 0,
+        "startDeg": 90,
+        "endDeg": 90,
+        "piecewiseHeading": {
+          "segments": [
+            {
+              "startProgress": 0,
+              "endProgress": 1,
+              "interpolationType": "linear",
+              "reversed": false,
+              "parameters": {
+                "startDeg": 0,
+                "endDeg": 0
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "line-mwzllopa-4733bq",
+      "color": "#b07aa1",
+      "name": "",
+      "locked": false,
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": "",
+      "kind": "atomic",
+      "endPoint": {
+        "x": 29.651536594392702,
+        "y": 127.5475449970037
+      },
+      "controlPoints": [
+        {
+          "x": 41.240946703902985,
+          "y": 110.83348307922108
+        }
+      ],
+      "heading": {
+        "type": "linear",
+        "reverse": true,
+        "degrees": 0,
+        "startDeg": 90,
+        "endDeg": 90,
+        "piecewiseHeading": {
+          "segments": [
+            {
+              "startProgress": 0,
+              "endProgress": 1,
+              "interpolationType": "linear",
+              "reversed": false,
+              "parameters": {
+                "startDeg": 0,
+                "endDeg": 0
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "line-mwzu26t6-rg90yj",
+      "color": "#59a14f",
+      "name": "",
+      "locked": false,
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": "",
+      "kind": "atomic",
+      "endPoint": {
+        "x": 10.53530166880616,
+        "y": 93.7581337768398
+      },
+      "controlPoints": [
+        {
+          "x": 47.409755210181764,
+          "y": 96.80230391807575
+        }
+      ],
+      "heading": {
+        "type": "linear",
+        "reverse": false,
+        "degrees": -90,
+        "startDeg": 180,
+        "endDeg": -90,
+        "piecewiseHeading": {
+          "segments": [
+            {
+              "startProgress": 0,
+              "endProgress": 1,
+              "interpolationType": "linear",
+              "reversed": false,
+              "parameters": {
+                "startDeg": 0,
+                "endDeg": 0
+              }
+            }
+          ]
+        }
+      }
     }
   ],
   "shapes": [
@@ -409,11 +535,11 @@
     },
     {
       "kind": "path",
-      "lineId": "line-mwzg4bfi-f2zlv8"
+      "lineId": "line-claude-p1back"
     },
     {
       "kind": "path",
-      "lineId": "line-mwzg580i-rzqw53"
+      "lineId": "line-claude-p1again"
     },
     {
       "kind": "path",
@@ -425,7 +551,19 @@
     },
     {
       "kind": "path",
-      "lineId": "line-mwzgbjue-gy9jnq"
+      "lineId": "line-claude-p5back"
+    },
+    {
+      "kind": "path",
+      "lineId": "line-claude-p5again"
+    },
+    {
+      "kind": "path",
+      "lineId": "line-mwzllopa-4733bq"
+    },
+    {
+      "kind": "path",
+      "lineId": "line-mwzu26t6-rg90yj"
     }
   ],
   "fieldPoints": [],

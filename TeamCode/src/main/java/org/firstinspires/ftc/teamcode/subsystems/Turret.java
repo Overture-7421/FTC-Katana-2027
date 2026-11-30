@@ -32,8 +32,8 @@ public class Turret extends SubsystemBase {
 	public static int encoder2MaxUs = 1024;
 	public static boolean encoder1Inverted = true;
 	public static boolean encoder2Inverted = true;
-	public static double encoder1OffsetTurns = 0.16309;
-	public static double encoder2OffsetTurns = -0.49707;
+	public static double encoder1OffsetTurns = 0.45605;
+	public static double encoder2OffsetTurns = -0.00000;
 	public static boolean servoInverted = false;
 	public static boolean useAxonPwmRange = true;
 	public static int servoFrameUs = 5000;
@@ -50,9 +50,11 @@ public class Turret extends SubsystemBase {
 	public static double maxPower = 0.4;
 	public static double rangeOfErrorDeg = 2.0;
 	public static double holdErrorDeg = 3.0;
-	public static double nudgeWindowDeg = 8.0;
+	public static double nudgeWindowDeg = 10.0;
 	public static double nudgePower = 0.2;
-	public static double nudgeSec = 0.06;
+	public static double nudgeSec = 0.04;
+	public static double nudgeTravelGain = 3000.0;
+	public static double nudgeBrake = 0.0025;
 	public static double nudgeWaitSec = 0.2;
 	public static double stallPower = 0.25;
 	public static double stallMoveDeg = 2.0;
@@ -88,8 +90,9 @@ public class Turret extends SubsystemBase {
 	private boolean settled = false;
 	private boolean nudging = false;
 	private long nudgeEnd = 0;
-	private double nudgeFrom = 0.0;
 	private double nudgeExtraSec = 0.0;
+	private double nudgeSign = 0.0;
+	private boolean braking = false;
 	private double turretAngle = 0.0;
 	private double targetAngle = 0.0;
 	private double encoder1Deg, encoder2Deg, encoder2Residual;
@@ -126,6 +129,7 @@ public class Turret extends SubsystemBase {
 	public void periodic() {
 		boolean goodRead = readEncoders();
 		long now = System.nanoTime();
+		double loopSec = speedTime == 0 ? 0.025 : Math.max((now - speedTime) / 1e9, 0.01);
 		if (goodRead) {
 			speed = speedTime == 0 ? 0.0 : (turretAngle - speedAngle) / ((now - speedTime) / 1e9);
 			speedAngle = turretAngle;
@@ -142,7 +146,8 @@ public class Turret extends SubsystemBase {
 			boolean tracking = Math.abs(aimRateDeg) > trackingRateDeg;
 			double setpoint = Range.clip(targetAngle + aimRateDeg * aimLeadSec, reverseLimitDeg, forwardLimitDeg);
 			controller.setOpenF(tracking ? 0.0 : kS);
-			if (Math.abs(error) < rangeOfErrorDeg)
+			boolean stopped = Math.abs(speed) < movingSpeedDeg;
+			if (Math.abs(error) < rangeOfErrorDeg || (stopped && Math.abs(error) < holdErrorDeg))
 				settled = true;
 			else if (tracking || Math.abs(error) > holdErrorDeg)
 				settled = false;
@@ -152,18 +157,21 @@ public class Turret extends SubsystemBase {
 			if (controller.atSetPoint()) {
 				power = 0.0;
 			}
-			boolean stopped = Math.abs(speed) < movingSpeedDeg;
-			if (tracking || settled || Math.abs(error) > nudgeWindowDeg)
-				nudging = false;
-			else if (stopped)
-				nudging = true;
+			boolean wasNudging = nudging;
+			nudging = !tracking && !settled && Math.abs(error) < nudgeWindowDeg;
 			if (nudging) {
+				braking = !stopped && (braking || !wasNudging);
 				if (stopped && now > nudgeEnd + (long) (nudgeWaitSec * 1e9)) {
-					nudgeExtraSec = Math.abs(turretAngle - nudgeFrom) < 0.3 ? Math.min(nudgeExtraSec + 0.02, 0.2) : 0.0;
-					nudgeFrom = turretAngle;
-					nudgeEnd = now + (long) ((nudgeSec + nudgeExtraSec) * 1e9);
+					if (now < nudgeEnd + 1_000_000_000L)
+						nudgeExtraSec = Range.clip(nudgeExtraSec + (Math.signum(error) == nudgeSign ? 0.015 : -0.015),
+								-0.05, 0.1);
+					nudgeSign = Math.signum(error);
+					nudgeEnd = now + (long) ((nudgeSec + nudgeExtraSec
+							+ Math.sqrt(Math.abs(error) / nudgeTravelGain)) * 1e9);
 				}
-				power = now < nudgeEnd ? Math.signum(error) * nudgePower : 0.0;
+				double left = (nudgeEnd - now) / 1e9;
+				power = left > 0 ? nudgeSign * nudgePower * Math.min(left / loopSec, 1.0)
+						: braking ? -Range.clip(speed * nudgeBrake, -nudgePower, nudgePower) : 0.0;
 			}
 			if (tracking && Math.abs(error) < feedforwardWindowDeg) {
 				boolean moving = speed * Math.signum(aimRate) > movingSpeedDeg;
@@ -190,8 +198,6 @@ public class Turret extends SubsystemBase {
 			restUntil = now + (long) (stallRestSec * 1e9);
 		}
 		torreta.set(servoInverted ? -power : power);
-		com.qualcomm.robotcore.util.RobotLog.dd("TempTurret", "t=%.1f a=%.2f p=%.3f v=%.0f ok=%b rate=%.1f set=%b",
-				targetAngle, turretAngle, power, speed, goodRead, Math.toDegrees(aimRate), settled + " nudge=" + nudging); // TEMP log
 		// telemetry.addData("Turret Angle", turretAngle);
 		// telemetry.addData("Turret Target", targetAngle);
 		// telemetry.addData("Turret Error", error);

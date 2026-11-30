@@ -14,7 +14,7 @@ import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 public class Drive extends CommandBase {
 	public static double speedMultiplier = 1.0;
 	public static double shootingMultiplier = 0.5;
-	public static double turnMultiplier = 0.7;
+	public static double turnMultiplier = 0.85;
 	public static double shootingTurnMultiplier = 0.25;
 
 	private final Follower follower;
@@ -42,12 +42,12 @@ public class Drive extends CommandBase {
 	@Override
 	public void execute() {
 		boolean isShooting = driver.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > 0.3;
-		double shooting = isShooting ? shootingMultiplier : 1.0;
+		// double shooting = isShooting ? shootingMultiplier : 1.0;
 		double turn = isShooting ? shootingTurnMultiplier : turnMultiplier;
 
 		follower.manual(ManualDrive.fieldCentric(
-				driver.getLeftY() * allianceMultiplier * speedMultiplier * shooting,
-				-driver.getLeftX() * allianceMultiplier * speedMultiplier * shooting,
+				driver.getLeftY() * allianceMultiplier * speedMultiplier,
+				-driver.getLeftX() * allianceMultiplier * speedMultiplier,
 				-driver.getRightX() * turn,
 				follower.pose().heading()));
 	}

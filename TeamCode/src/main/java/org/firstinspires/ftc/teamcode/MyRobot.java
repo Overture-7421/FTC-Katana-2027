@@ -4,8 +4,12 @@ import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
+import com.seattlesolvers.solverslib.command.FunctionalCommand;
+import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.Robot;
+import com.seattlesolvers.solverslib.command.WaitCommand;
 
 import com.seattlesolvers.solverslib.command.button.Trigger;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
@@ -40,6 +44,11 @@ public class MyRobot extends Robot {
 	private final Alliance alliance;
 	private final GamepadEx driver;
 	private final Follower follower;
+	private Launch autoLaunch;
+	private boolean autoShoot = false;
+	private boolean lastShotFed = false;
+	public static double maxAimWaitSeconds = 3.0;
+	public static double brakeCloseSeconds = 0.3;
 
 	public MyRobot(Alliance alliance, HardwareMap hardwareMap, GamepadEx driver) {
 		this.driver = driver;
@@ -109,6 +118,41 @@ public class MyRobot extends Robot {
 
 		driver.getGamepadButton(GamepadKeys.Button.B)
 				.whileActiveContinuous(intake.outtake());
+	}
+
+	public void initAuto(Pose start) {
+		chassis.initPose(true, start);
+		autoLaunch = new Launch(turret, shooter, hood, camera, chassis, alliance, () -> autoShoot, () -> false);
+		turret.setDefaultCommand(autoLaunch);
+	}
+
+	public Command shootFor(double seconds) {
+		long[] times = { 0, 0 };
+		return new FunctionalCommand(() -> {
+			autoShoot = true;
+			times[0] = System.nanoTime();
+			times[1] = 0;
+		}, () -> {
+			boolean feed = autoLaunch.canFeed();
+			intake.setShooting(feed);
+			if (feed && times[1] == 0)
+				times[1] = System.nanoTime();
+		}, interrupted -> {
+			autoShoot = false;
+			intake.setShooting(false);
+			lastShotFed = times[1] != 0;
+		}, () -> (times[1] != 0 && System.nanoTime() - times[1] > seconds * 1e9)
+				|| System.nanoTime() - times[0] > (seconds + maxAimWaitSeconds) * 1e9, intake)
+				.andThen(new WaitCommand((long) (brakeCloseSeconds * 1000)));
+	}
+
+
+	public boolean lastShotFed() {
+		return lastShotFed;
+	}
+
+	public Command stopAll() {
+		return new InstantCommand(() -> autoLaunch.stopped = true);
 	}
 
 	public void onEnd() {

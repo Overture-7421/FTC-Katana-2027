@@ -1,11 +1,11 @@
 {
   "version": "2.0.0",
-  "timestamp": "2026-11-27T20:24:37.894Z",
+  "timestamp": "2026-11-28T23:18:19.762Z",
   "startPoint": {
     "x": 9.925147657041197,
     "y": 133.18632781566987,
     "locked": false,
-    "headingDeg": 90
+    "headingDeg": 270
   },
   "lines": [
     {
@@ -19,10 +19,15 @@
       "waitAfterName": "",
       "kind": "atomic",
       "endPoint": {
-        "x": 9.706826775162304,
-        "y": 119.74337781946363
+        "x": 11.886538818503377,
+        "y": 96.61415046891277
       },
-      "controlPoints": [],
+      "controlPoints": [
+        {
+          "x": 12.349818196371013,
+          "y": 109.92916171812396
+        }
+      ],
       "heading": {
         "type": "linear",
         "startDeg": 270,

@@ -22,7 +22,7 @@ import org.firstinspires.ftc.teamcode.utils.TargetingWhileMoving;
 
 @Configurable
 public class Launch extends CommandBase {
-	public static boolean keepShooterOn = false;
+	public static boolean keepShooterOn = true;
 	public static boolean shootOnTheMove = true;
 	public static boolean useManual = false;
 	public static double manualSpeed = 0.0;
@@ -51,7 +51,9 @@ public class Launch extends CommandBase {
 			LaunchConstants.DistanceToTimeOfFlight);
 	private final TelemetryManager telemetry = PanelsTelemetry.INSTANCE.getTelemetry();
 
+	public boolean stopped = false;
 	private boolean feeding = false;
+	private Pose lastRead;
 	private double lastTurretAngle = 0.0;
 	private long lastTime = 0;
 	private int calmLoops = 0;
@@ -82,7 +84,10 @@ public class Launch extends CommandBase {
 
 	@Override
 	public void execute() {
-		Pose robot = follower.pose();
+		Pose read = follower.pose();
+		Pose robot = lastRead != null && Math.hypot(read.x() - lastRead.x(), read.y() - lastRead.y()) > 20 ? lastRead
+				: read;
+		lastRead = read;
 		Velocity velocity = follower.velocity();
 		Pose turretPose = turret.getTurretPose(robot);
 		double vx = velocity.vx - velocity.omega * (turretPose.y() - robot.y());
@@ -106,7 +111,7 @@ public class Launch extends CommandBase {
 		double dt = lastTime == 0 ? 0.0 : (now - lastTime) / 1e9;
 		boolean searching = searchRequested.getAsBoolean();
 		boolean holding = now - startTime < startHoldSec * 1e9 || (searching && camera.hasTags());
-		if (holding) {
+		if (holding || stopped) {
 			turret.setTargetAngle(turret.getAngle());
 		} else if (searching) {
 			double sweep = wasSearching ? turret.getTargetAngle() : turret.getAngle();
@@ -121,14 +126,9 @@ public class Launch extends CommandBase {
 			turret.setAimRate((dy * vx - dx * vy) / Math.max(dx * dx + dy * dy, 1e-6) - velocity.omega);
 		}
 		wasSearching = searching && !holding;
-		com.qualcomm.robotcore.util.RobotLog.dd("TempAim",
-				"pose=%.2f,%.2f,%.2f vel=%.2f,%.2f,%.3f trim=%.2f,%.2f tags=%b dist=%.1f hold=%b lead=%.2f,%.2f",
-				robot.x(), robot.y(), Math.toDegrees(robot.heading()), velocity.vx, velocity.vy, velocity.omega,
-				camera.getTrimX(), camera.getTrimY(), camera.hasTags(), distance, holding, movingTarget.x() - target.x(),
-				movingTarget.y() - target.y()); // TEMP log
 		boolean shooting = shootRequested.getAsBoolean() && !searching && !holding;
 		double speed = useManual ? manualSpeed : LaunchConstants.DistanceToShooter.get(distance);
-		shooter.setSpeed(keepShooterOn || shooting ? speed : 0);
+		shooter.setSpeed(!stopped && (keepShooterOn || shooting) ? speed : 0);
 		hood.setPosition(useManual ? manualHood : LaunchConstants.DistanceToHood.get(distance));
 
 		double turretRate = dt == 0 ? 0.0 : (turret.getAngle() - lastTurretAngle) / dt;

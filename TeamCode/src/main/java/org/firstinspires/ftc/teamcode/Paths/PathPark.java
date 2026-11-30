@@ -12,72 +12,75 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.ParallelDeadlineGroup;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
+import com.seattlesolvers.solverslib.command.WaitCommand;
+import com.seattlesolvers.solverslib.command.WaitUntilCommand;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 import org.firstinspires.ftc.teamcode.MyRobot;
 
 import org.firstinspires.ftc.teamcode.subsystems.Chassis;
 
-
 public class PathPark extends CommandOpMode {
-    private Follower follower;
-    private MyRobot robot;
-    private Chassis chassis;
+	private Follower follower;
+	private MyRobot robot;
+	private Chassis chassis;
 
-    private final MyRobot.Alliance alliance;
-    private GamepadEx driver;
+	private final MyRobot.Alliance alliance;
+	private GamepadEx driver;
 
+	public PathPark(MyRobot.Alliance allianceColor) {
+		alliance = allianceColor;
+	}
 
+	private PoseFactory poseFactory;
+	private Pose start;
+	private Pose pose1;
+	private Pose control1;
+	public Path pathOne;
 
+	@Override
+	public void initialize() {
+		super.reset();
 
-public PathPark(MyRobot.Alliance allianceColor){
-    alliance = allianceColor;
-}
+		driver = new GamepadEx(gamepad1);
+		robot = new MyRobot(alliance, hardwareMap, driver);
+		follower = robot.getFollower();
+		chassis = robot.getChassis();
 
-    private PoseFactory poseFactory;
-    private Pose start;
-    private Pose pose1;
-    public Path pathOne;
+		if (alliance == MyRobot.Alliance.Red) {
+			poseFactory = PoseFactory.degrees();
 
-    @Override
-public void initialize() {
-    super.reset();
+		} else if (alliance == MyRobot.Alliance.Blue) {
+			poseFactory = PoseFactory.degrees().mirrorAroundPoint(72, 72);
 
-    driver = new GamepadEx(gamepad1);
-    robot = new MyRobot(alliance, hardwareMap, driver);
-    follower = robot.getFollower();
-    chassis = robot.getChassis();
+		}
 
-    if(alliance == MyRobot.Alliance.Red) {
-        poseFactory = PoseFactory.degrees();
+		start = poseFactory.of(9.9251, 133.1863, 270);
+		pose1 = poseFactory.of(11.8865, 96.6142, 270);
+		control1 = poseFactory.of(12.3498, 109.9292, 0);
 
-    } else if (alliance == MyRobot.Alliance.Blue){
-        poseFactory = PoseFactory.degrees().mirrorY(70.75).mirrorX(70.75);
+		pathOne = Paths.curve(start, control1, pose1).linear(start, pose1);
+		chassis.initPose(true, start);
 
-    }
-    start = poseFactory.of(9.9251, 133.1863, 270);
-    pose1 = poseFactory.of(9.7068, 119.7434, 270);
-    pathOne = Paths.line(start, pose1).linear(start, pose1);
-    chassis.initPose(true, start);
+		SequentialCommandGroup autoCommand = new SequentialCommandGroup(
+				new WaitUntilCommand(this::isStarted),
+				new WaitCommand(25000),
+				new ParallelDeadlineGroup(
+						new FollowPathCommand(follower, pathOne, true, 0.7).withTimeout(6000))
 
-    SequentialCommandGroup autoCommand = new SequentialCommandGroup(
-            new ParallelDeadlineGroup(
-                    new FollowPathCommand(follower, pathOne, false, 0.7)
-            )
+		);
 
-    );
+		schedule(autoCommand);
+	}
 
-    schedule(autoCommand);
-}
+	@Override
+	public void run() {
+		robot.run();
+	}
 
-@Override
-public void run() {
-    robot.run();
-}
-
-@Override
-public void end(){
-    chassis.setLastPose();
-}
+	@Override
+	public void end() {
+		chassis.setLastPose();
+	}
 
 }
