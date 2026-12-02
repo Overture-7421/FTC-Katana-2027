@@ -21,14 +21,12 @@ public class Intakedexer extends SubsystemBase {
 	public static double feedPower = 0.7;
 	public static double brakeClosed = 0.5;
 	public static double brakeOpen = 1.0;
-	public static double lowerSensorCm = 5.5;
 	public static double upperSensorCm = 3.5;
 	public static double sensorTimeMs = 500.0;
 
 	private final MotorEx intake;
 	private final MotorEx indexer;
 	private final ServoEx brake;
-	private final ColorRangeSensor lowerSensor;
 	private final ColorRangeSensor upperSensor;
 	private final TelemetryManager telemetry = PanelsTelemetry.INSTANCE.getTelemetry();
 
@@ -45,7 +43,6 @@ public class Intakedexer extends SubsystemBase {
 		intake.setZeroPowerBehavior(Motor.ZeroPowerBehavior.BRAKE);
 		indexer.setZeroPowerBehavior(Motor.ZeroPowerBehavior.BRAKE);
 		brake = new ServoEx(hardwareMap, "brake");
-		lowerSensor = hardwareMap.get(ColorRangeSensor.class, "lowerSensor");
 		upperSensor = hardwareMap.get(ColorRangeSensor.class, "upperSensor");
 		brake.set(brakeClosed);
 	}
@@ -88,10 +85,6 @@ public class Intakedexer extends SubsystemBase {
 
 	public Command shoot() {
 		return new StartEndCommand(() -> shooting = true, () -> shooting = false, this);
-	}
-
-	public boolean getLowerSensor() {
-		return lowerSensor.getDistance(DistanceUnit.CM) < lowerSensorCm;
 	}
 
 	public boolean getUpperSensor() {

@@ -5,7 +5,6 @@ import com.bylazar.telemetry.PanelsTelemetry;
 import com.bylazar.telemetry.TelemetryManager;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
-import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.controller.PIDFController;
 import com.seattlesolvers.solverslib.hardware.motors.Motor;
@@ -60,9 +59,5 @@ public class Shooter extends SubsystemBase {
 
 		stableSince = 0;
 		return false;
-	}
-
-	public InstantCommand stopShooter() {
-		return new InstantCommand(() -> setSpeed(0), this);
 	}
 }

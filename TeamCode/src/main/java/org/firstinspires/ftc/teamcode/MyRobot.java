@@ -5,7 +5,6 @@ import com.pedropathing.math.Pose;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.command.Command;
-import com.seattlesolvers.solverslib.command.CommandScheduler;
 import com.seattlesolvers.solverslib.command.FunctionalCommand;
 import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.Robot;
@@ -71,9 +70,6 @@ public class MyRobot extends Robot {
 	public Intakedexer getIntake() {
 		return this.intake;
 	}
-	public Shooter getShooter(){
-		return this.shooter;
-	}
 
 	public Chassis getChassis(){
 		return this.chassis;
@@ -83,13 +79,6 @@ public class MyRobot extends Robot {
 		return this.arm;
 	}
 
-	public Hood getHood(){
-		return this.hood;
-	}
-
-	public Turret getTurret(){
-		return this.turret;
-	}
 	public Camera getCamera(){
 		return this.camera;
 	}
@@ -157,9 +146,5 @@ public class MyRobot extends Robot {
 
 	public void onEnd() {
 		chassis.setLastPose();
-	}
-
-	public void updateLoop() {
-		CommandScheduler.getInstance().run();
 	}
 }

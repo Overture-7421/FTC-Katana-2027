@@ -23,7 +23,7 @@ public class Chassis extends SubsystemBase {
 	@Override
 	public void periodic() {
 		follower.update();
-		if (startPose != null && (startPoseHolds("run") || ++startTries > 25))
+		if (startPose != null && (startPoseHolds() || ++startTries > 25))
 			startPose = null;
 		// telemetry.addData("Robot X", follower.pose().x());
 		// telemetry.addData("Robot Y", follower.pose().y());
@@ -40,12 +40,12 @@ public class Chassis extends SubsystemBase {
 		for (int i = 0; i < 5; i++) {
 			SystemClock.sleep(20);
 			follower.localizer.update();
-			if (startPoseHolds("init"))
+			if (startPoseHolds())
 				break;
 		}
 	}
 
-	private boolean startPoseHolds(String when) {
+	private boolean startPoseHolds() {
 		Pose pose = follower.pose();
 		boolean holds = Math.hypot(pose.x() - startPose.x(), pose.y() - startPose.y()) < 0.5;
 		if (!holds)

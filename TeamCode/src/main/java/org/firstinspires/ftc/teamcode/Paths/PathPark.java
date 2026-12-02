@@ -1,16 +1,12 @@
 package org.firstinspires.ftc.teamcode.Paths;
 
-import static com.pedropathing.api.Paths.line;
-
 import com.pedropathing.api.Paths;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
-import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
 import com.seattlesolvers.solverslib.command.CommandOpMode;
-import com.seattlesolvers.solverslib.command.ParallelDeadlineGroup;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.seattlesolvers.solverslib.command.WaitUntilCommand;
@@ -65,10 +61,7 @@ public class PathPark extends CommandOpMode {
 		SequentialCommandGroup autoCommand = new SequentialCommandGroup(
 				new WaitUntilCommand(this::isStarted),
 				new WaitCommand(25000),
-				new ParallelDeadlineGroup(
-						new FollowPathCommand(follower, pathOne, true, 0.7).withTimeout(6000))
-
-		);
+				new FollowPathCommand(follower, pathOne, true, 0.7).withTimeout(6000));
 
 		schedule(autoCommand);
 	}
