@@ -31,7 +31,7 @@ public class MyRobot extends Robot{
     private final Shooter shooter;
     private final Hood hood;
     private final Arm arm;
-    //private final Camera camera;
+    private final Camera camera;
 
     private final Alliance alliance;
     private final GamepadEx gamepad;
@@ -44,7 +44,7 @@ public class MyRobot extends Robot{
 
         chassis = new Chassis(follower);
         arm = new Arm(hardwareMap);
-        //camera = new Camera(hardwareMap);
+        camera = new Camera(hardwareMap);
         hood = new Hood(hardwareMap);
         intakedexer = new Intakedexer(hardwareMap);
         shooter = new Shooter(hardwareMap);
@@ -74,9 +74,9 @@ public class MyRobot extends Robot{
         return this.turret;
     }
 
-    /*public Camera getCamera(){
+    public Camera getCamera(){
         return this.camera;
-    }*/
+    }
 
     public Follower getFollower() {
         return follower;
