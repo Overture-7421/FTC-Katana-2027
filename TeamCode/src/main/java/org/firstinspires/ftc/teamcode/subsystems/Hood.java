@@ -8,20 +8,23 @@ import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
 
 public class Hood extends SubsystemBase {
     private final ServoEx hood;
-
+    private double position = 1.0;
     public Hood(HardwareMap hardwareMap){
-        hood = new ServoEx(hardwareMap, "hood");
+        hood = new ServoEx(hardwareMap, "hoodLeft");
     }
 
-    public Command Close(){
-        return new InstantCommand(() -> hood.set(0));
+    @Override
+    public void periodic(){
+
     }
 
-    public Command Mid(){
-        return new InstantCommand(() -> hood.set(0.5));
+    public void setPosition(double position) {
+        this.position = Math.max(-1.0, Math.min(1.0, position));
+        hood.set((this.position + 1.0) / 2.0);
     }
 
-    public Command Far(){
-        return new InstantCommand(() -> hood.set(1));
+    public double returnPosition(){
+        return position;
     }
+
 }

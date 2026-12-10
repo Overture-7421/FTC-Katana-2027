@@ -7,17 +7,41 @@ import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
 
 public class Arm extends SubsystemBase {
-    private final ServoEx colibri;
+    private final ServoEx servoLeft;
+    private final ServoEx servoRight;
+    private double closedPos = 0.05;
+    private double openPos = 0.48;
 
+    private boolean close = true;
+    private boolean open = false;
+    public static boolean rightInverted = true;
     public Arm(HardwareMap hardwareMap){
-        colibri = new ServoEx(hardwareMap, "colibri");
+        servoLeft = new ServoEx(hardwareMap, "colibriLeft");
+        servoRight = new ServoEx(hardwareMap, "colibriRight");
+        servoRight.setInverted(rightInverted);
     }
 
-    public Command lower(){
-        return new InstantCommand(()-> colibri.set(1));
+    @Override
+    public void periodic(){
+        if(open){
+            servoLeft.set(openPos);
+            servoRight.set(openPos);
+        } else if(close){
+            servoLeft.set(closedPos);
+            servoRight.set(closedPos);
+        }
     }
 
-    public Command rise(){
-        return new InstantCommand(()-> colibri.set(0));
+    public Command toggleColibri(){
+        return new InstantCommand(() -> {
+            if(!close && open){
+                close = true;
+                open = false;
+            } else if (close && !open){
+                close = false;
+                open = true;
+            }
+        });
     }
+
 }

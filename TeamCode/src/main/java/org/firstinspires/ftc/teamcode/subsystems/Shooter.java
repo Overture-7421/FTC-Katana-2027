@@ -13,44 +13,50 @@ import com.bylazar.telemetry.TelemetryManager;
 
 public class Shooter extends SubsystemBase {
     private final MotorGroup shooterMotors;
-    private final ServoEx brake;
-    int TOL = 20;
+    public static double TOL = 45;
+    public static double nominalVoltage = 11.8;
+    private static final long STABLE_NS = 120_000_000;
     public static PIDFController controlSystem = new PIDFController(0.00000,0.0,0.0,0.000);
     private final TelemetryManager telemetry = PanelsTelemetry.INSTANCE.getTelemetry();
-    final int targetSpeed = 2200;
+    private long stableSince = 0;
+
     public Shooter(HardwareMap hardwareMap){
         shooterMotors = new MotorGroup(new MotorEx(hardwareMap, "leftMotor"),
                 new MotorEx(hardwareMap, "rightMotor")
         );
-        brake = new ServoEx(hardwareMap, "brake");
+
     }
 
     @Override
     public void periodic(){
-        shooterMotors.set(controlSystem.calculate(shooterMotors.getVelocity()));
-        telemetry.addData("Ticks Speed", shooterMotors.getVelocity());
-        telemetry.addData("Goal Speed", targetSpeed);
-        telemetry.update();
+        double power = controlSystem.calculate(shooterMotors.getVelocity());
+        shooterMotors.set(controlSystem.getSetPoint() > 0 ? Math.max(power, 0.0) : 0.0);
+        telemetry.addData("Shooter Speed", shooterMotors.getVelocity());
+        telemetry.addData("Shooter Goal", controlSystem.getSetPoint());
+        //telemetry.addData("Shooter AtSpeed", isAtSpeed());
+    }
 
-        if(isAtSpeed(targetSpeed)){
-            brake.set(1);
-        }
-        else{
-            brake.set(0);
-        }
+    public void setSpeed(double speed) {
+        controlSystem.setSetPoint(speed);
     }
 
     public boolean isAtSpeed(int target){
         double error = Math.abs(shooterMotors.getVelocity() - target);
 
-        if (error < TOL) {
-            return true;
+        if (error < TOL && controlSystem.getSetPoint() > 0) {
+            if (stableSince == 0) {
+                stableSince = System.nanoTime();
+            }
+            return System.nanoTime() - stableSince > STABLE_NS;
         }
 
-
+        stableSince = 0;
         return false;
     }
 
+    public InstantCommand stopShooter() {
+        return new InstantCommand(() -> setSpeed(0), this);
+    }
 
 }
     
