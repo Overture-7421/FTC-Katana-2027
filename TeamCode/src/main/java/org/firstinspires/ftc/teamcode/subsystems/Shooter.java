@@ -21,8 +21,8 @@ public class Shooter extends SubsystemBase {
     private long stableSince = 0;
 
     public Shooter(HardwareMap hardwareMap){
-        shooterMotors = new MotorGroup(new MotorEx(hardwareMap, "leftMotor"),
-                new MotorEx(hardwareMap, "rightMotor")
+        shooterMotors = new MotorGroup(new MotorEx(hardwareMap, "shooterLeft"),
+                new MotorEx(hardwareMap, "shooterRight")
         );
 
     }

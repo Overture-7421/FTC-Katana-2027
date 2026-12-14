@@ -10,7 +10,7 @@ public class Hood extends SubsystemBase {
     private final ServoEx hood;
     private double position = 1.0;
     public Hood(HardwareMap hardwareMap){
-        hood = new ServoEx(hardwareMap, "hoodLeft");
+        hood = new ServoEx(hardwareMap, "hood");
     }
 
     @Override
