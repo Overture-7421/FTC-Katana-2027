@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.subsystems;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.command.Command;
+import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.RunCommand;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
@@ -12,32 +13,32 @@ public class Arm extends SubsystemBase {
     private double closedPos = 0.05;
     private double openPos = 0.48;
 
-    private boolean close;
+    
     private boolean open;
     public static boolean rightInverted = true;
     public Arm(HardwareMap hardwareMap){
         servoLeft = new ServoEx(hardwareMap, "colibriLeft");
         servoRight = new ServoEx(hardwareMap, "colibriRight");
         servoRight.setInverted(rightInverted); 
-        close = true;
+        
         open = false;
     }
 
     @Override
     public void periodic(){
-        if(open && !close){
+        if(open){
             servoLeft.set(openPos);
             servoRight.set(openPos);
-        } else if (close && !open){
+        } else if (!open){
              servoLeft.set(closedPos);
             servoRight.set(closedPos);
         }
     }
 
     public Command toggleColibri(){
-        return new RunCommand(() ->{
-         open = true; 
-         close = false;
+        return new InstantCommand(() ->{
+         open = !open; 
+         
     });
     }
 
