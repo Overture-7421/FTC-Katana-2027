@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "steps": [
+    {
+      "type": "wait",
+      "seconds": 25
+    },
+    {
+      "type": "path",
+      "path": "Park"
+    }
+  ]
+}

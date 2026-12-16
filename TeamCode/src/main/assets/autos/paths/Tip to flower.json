@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "points": [
+    {
+      "x": 11.5,
+      "y": 8.826
+    },
+    {
+      "x": 30.049,
+      "y": 127.273
+    }
+  ],
+  "segments": [
+    [
+      {
+        "x": 32.652,
+        "y": 44.808
+      },
+      {
+        "x": 30.43,
+        "y": 101.818
+      }
+    ]
+  ],
+  "heading": {
+    "mode": "targets",
+    "targets": [
+      {
+        "at": 0,
+        "degrees": 180
+      },
+      {
+        "at": 1,
+        "degrees": 90
+      }
+    ]
+  },
+  "speed": 1,
+  "timeout": 6,
+  "markers": [],
+  "folder": "Tipping"
+}

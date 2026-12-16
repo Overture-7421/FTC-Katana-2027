@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "steps": [
+    {
+      "type": "command",
+      "command": "shoot",
+      "number": 1.5
+    },
+    {
+      "type": "deadline",
+      "steps": [
+        {
+          "type": "sequence",
+          "steps": [
+            {
+              "type": "path",
+              "path": "Tip loading in"
+            },
+            {
+              "type": "wait",
+              "seconds": 1
+            },
+            {
+              "type": "path",
+              "path": "Tip loading back"
+            },
+            {
+              "type": "path",
+              "path": "Tip loading again"
+            },
+            {
+              "type": "wait",
+              "seconds": 1
+            }
+          ]
+        },
+        {
+          "type": "command",
+          "command": "intake"
+        }
+      ]
+    },
+    {
+      "type": "path",
+      "path": "Tip to flower"
+    },
+    {
+      "type": "wait",
+      "seconds": 0.3
+    },
+    {
+      "type": "if",
+      "condition": "hive tipped",
+      "then": [
+        {
+          "type": "command",
+          "command": "shoot",
+          "number": 2
+        },
+        {
+          "type": "if",
+          "condition": "last shot fed",
+          "then": [
+            {
+              "type": "command",
+              "command": "open arm"
+            },
+            {
+              "type": "deadline",
+              "steps": [
+                {
+                  "type": "sequence",
+                  "steps": [
+                    {
+                      "type": "path",
+                      "path": "Tip flower in"
+                    },
+                    {
+                      "type": "wait",
+                      "seconds": 0.5
+                    },
+                    {
+                      "type": "path",
+                      "path": "Tip flower back"
+                    },
+                    {
+                      "type": "path",
+                      "path": "Tip flower again"
+                    },
+                    {
+                      "type": "wait",
+                      "seconds": 1
+                    },
+                    {
+                      "type": "path",
+                      "path": "Tip to shoot"
+                    },
+                    {
+                      "type": "wait",
+                      "seconds": 0.3
+                    }
+                  ]
+                },
+                {
+                  "type": "command",
+                  "command": "intake"
+                }
+              ]
+            },
+            {
+              "type": "command",
+              "command": "shoot",
+              "number": 2
+            },
+            {
+              "type": "command",
+              "command": "close arm"
+            }
+          ],
+          "else": []
+        },
+        {
+          "type": "path",
+          "path": "Tip to garden"
+        }
+      ],
+      "else": []
+    },
+    {
+      "type": "command",
+      "command": "stop shooter"
+    }
+  ]
+}

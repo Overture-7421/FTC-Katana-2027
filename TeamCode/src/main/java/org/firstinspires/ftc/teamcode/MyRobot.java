@@ -17,6 +17,7 @@ import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 import org.firstinspires.ftc.teamcode.commands.Drive;
 import org.firstinspires.ftc.teamcode.commands.Launch;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
+import org.firstinspires.ftc.teamcode.planner.PlannerCommands;
 import org.firstinspires.ftc.teamcode.subsystems.Arm;
 import org.firstinspires.ftc.teamcode.subsystems.Camera;
 import org.firstinspires.ftc.teamcode.subsystems.Chassis;
@@ -24,6 +25,7 @@ import org.firstinspires.ftc.teamcode.subsystems.Hood;
 import org.firstinspires.ftc.teamcode.subsystems.Intakedexer;
 import org.firstinspires.ftc.teamcode.subsystems.Shooter;
 import org.firstinspires.ftc.teamcode.subsystems.Turret;
+import org.firstinspires.ftc.teamcode.utils.Hive;
 
 public class MyRobot extends Robot {
 
@@ -113,6 +115,19 @@ public class MyRobot extends Robot {
 		chassis.initPose(true, start);
 		autoLaunch = new Launch(turret, shooter, hood, camera, chassis, alliance, () -> autoShoot, () -> false);
 		turret.setDefaultCommand(autoLaunch);
+	}
+
+	/** The commands and conditions that autos made in Overture Planner can use. */
+	public PlannerCommands plannerCommands() {
+		return new PlannerCommands()
+				.numberCommand("shoot", this::shootFor)
+				.command("intake", intake::intake)
+				.command("outtake", intake::outtake)
+				.command("open arm", arm::open)
+				.command("close arm", arm::close)
+				.command("stop shooter", this::stopAll)
+				.condition("hive tipped", () -> camera.getTilt() != Hive.getStartTilt(alliance))
+				.condition("last shot fed", this::lastShotFed);
 	}
 
 	public Command shootFor(double seconds) {
