@@ -47,8 +47,6 @@ public class Launch extends CommandBase {
 	private final Alliance alliance;
 	private final BooleanSupplier shootRequested;
 	private final BooleanSupplier searchRequested;
-	private final TargetingWhileMoving targetWhileMoving = new TargetingWhileMoving(
-			LaunchConstants.DistanceToTimeOfFlight);
 	private final TelemetryManager telemetry = PanelsTelemetry.INSTANCE.getTelemetry();
 
 	public boolean stopped = false;
@@ -59,7 +57,6 @@ public class Launch extends CommandBase {
 	private int calmLoops = 0;
 	private boolean facingOpening = false;
 	private long steadySince = 0;
-	private int poseCorrections = 0;
 	private long startTime = 0;
 	private int sweepDirection = 1;
 	private boolean wasSearching = false;
@@ -84,56 +81,85 @@ public class Launch extends CommandBase {
 
 	@Override
 	public void execute() {
-		Pose read = follower.pose();
-		Pose robot = lastRead != null && Math.hypot(read.x() - lastRead.x(), read.y() - lastRead.y()) > 20 ? lastRead
-				: read;
-		lastRead = read;
+		long now = System.nanoTime();
+		double dt = lastTime == 0 ? 0.0 : (now - lastTime) / 1e9;
+		lastTime = now;
+
+		Pose robot = readPose();
 		Velocity velocity = follower.velocity();
 		Pose turretPose = turret.getTurretPose(robot);
 		double vx = velocity.vx - velocity.omega * (turretPose.y() - robot.y());
 		double vy = velocity.vy + velocity.omega * (turretPose.x() - robot.x());
 
-		Pose cell = Hive.getTarget(alliance, camera.getTilt());
-		Pose target = new Pose(cell.x() + camera.getTrimX(), cell.y() + camera.getTrimY());
-		targetWhileMoving.setTargetLocation(target);
-
-		double outward = camera.getTilt() == Hive.Tilt.AudienceUp ? target.y() - turretPose.y()
-				: turretPose.y() - target.y();
-		double approach = Math.toDegrees(Math.atan2(Math.abs(turretPose.x() - target.x()), outward));
-		facingOpening = approach < maxApproachAngleDeg;
-		Pose movingTarget = shootOnTheMove ? targetWhileMoving.getMovingTarget(turretPose, vx, vy) : target;
-
-		double dx = movingTarget.x() - turretPose.x();
-		double dy = movingTarget.y() - turretPose.y();
+		Pose target = getTarget();
+		facingOpening = isInFrontOfOpening(turretPose, target);
+		if (shootOnTheMove)
+			target = TargetingWhileMoving.getMovingTarget(target, turretPose, vx, vy);
+		double dx = target.x() - turretPose.x();
+		double dy = target.y() - turretPose.y();
 		double distance = Math.hypot(dx, dy);
 
-		long now = System.nanoTime();
-		double dt = lastTime == 0 ? 0.0 : (now - lastTime) / 1e9;
 		boolean searching = searchRequested.getAsBoolean();
 		boolean holding = now - startTime < startHoldSec * 1e9 || (searching && camera.hasTags());
+		boolean shooting = shootRequested.getAsBoolean() && !searching && !holding;
+
 		if (holding || stopped) {
 			turret.setTargetAngle(turret.getAngle());
 		} else if (searching) {
-			double sweep = wasSearching ? turret.getTargetAngle() : turret.getAngle();
-			if (sweep > Turret.forwardLimitDeg - 5)
-				sweepDirection = -1;
-			if (sweep < Turret.reverseLimitDeg + 5)
-				sweepDirection = 1;
-			turret.setTargetAngle(sweep + sweepDirection * sweepRateDeg * dt);
-			turret.setAimRate(Math.toRadians(sweepDirection * sweepRateDeg));
+			sweepTurret(dt);
 		} else {
-			turret.aimAtFieldPosition(robot, movingTarget);
+			turret.aimAtFieldPosition(robot, target);
 			turret.setAimRate((dy * vx - dx * vy) / Math.max(dx * dx + dy * dy, 1e-6) - velocity.omega);
 		}
 		wasSearching = searching && !holding;
-		boolean shooting = shootRequested.getAsBoolean() && !searching && !holding;
+
+		setShooterAndHood(distance, shooting);
+		updatePoseFromCamera(robot, velocity, dt);
+		feeding = shooting && (feeding || isReady());
+
+		telemetry.addData("Launch Distance", distance);
+		telemetry.addData("Launch Ready", isReady());
+	}
+
+	private Pose readPose() {
+		Pose read = follower.pose();
+		boolean jumped = lastRead != null && Math.hypot(read.x() - lastRead.x(), read.y() - lastRead.y()) > 20;
+		Pose robot = jumped ? lastRead : read;
+		lastRead = read;
+		return robot;
+	}
+
+	private Pose getTarget() {
+		Pose cell = Hive.getTarget(alliance, camera.getTilt());
+		return new Pose(cell.x() + camera.getTrimX(), cell.y() + camera.getTrimY());
+	}
+
+	private boolean isInFrontOfOpening(Pose turretPose, Pose target) {
+		double outward = camera.getTilt() == Hive.Tilt.AudienceUp ? target.y() - turretPose.y()
+				: turretPose.y() - target.y();
+		double approach = Math.toDegrees(Math.atan2(Math.abs(turretPose.x() - target.x()), outward));
+		return approach < maxApproachAngleDeg;
+	}
+
+	private void sweepTurret(double dt) {
+		double sweep = wasSearching ? turret.getTargetAngle() : turret.getAngle();
+		if (sweep > Turret.forwardLimitDeg - 5)
+			sweepDirection = -1;
+		if (sweep < Turret.reverseLimitDeg + 5)
+			sweepDirection = 1;
+		turret.setTargetAngle(sweep + sweepDirection * sweepRateDeg * dt);
+		turret.setAimRate(Math.toRadians(sweepDirection * sweepRateDeg));
+	}
+
+	private void setShooterAndHood(double distance, boolean shooting) {
 		double speed = useManual ? manualSpeed : LaunchConstants.DistanceToShooter.get(distance);
 		shooter.setSpeed(!stopped && (keepShooterOn || shooting) ? speed : 0);
 		hood.setPosition(useManual ? manualHood : LaunchConstants.DistanceToHood.get(distance));
+	}
 
+	private void updatePoseFromCamera(Pose robot, Velocity velocity, double dt) {
 		double turretRate = dt == 0 ? 0.0 : (turret.getAngle() - lastTurretAngle) / dt;
 		lastTurretAngle = turret.getAngle();
-		lastTime = now;
 
 		boolean robotSlow = Math.hypot(velocity.vx, velocity.vy) < maxTrimSpeed
 				&& Math.abs(velocity.omega) < maxTrimOmega;
@@ -141,12 +167,8 @@ public class Launch extends CommandBase {
 		camera.setTrimActive(steady);
 
 		calmLoops = robotSlow && Math.abs(turretRate) < maxTurretRateDeg ? calmLoops + 1 : 0;
-		if (correctPose && calmLoops >= calmLoopsToFix && camera.hasHeadingFix()) {
-			follower.setPose(turret.getRobotPose(camera.getPivotFix(), robot.heading() - camera.getHeadingError()));
-			camera.resetTrim();
-			steadySince = 0;
-			poseCorrections++;
-		}
+		if (correctPose && calmLoops >= calmLoopsToFix && camera.hasHeadingFix())
+			resetPose(turret.getRobotPose(camera.getPivotFix(), robot.heading() - camera.getHeadingError()));
 
 		if (!steady || !camera.hasTags()) {
 			steadySince = 0;
@@ -154,22 +176,14 @@ public class Launch extends CommandBase {
 			steadySince = System.nanoTime();
 		} else if (correctPose && System.nanoTime() - steadySince > poseCorrectionTime * 1e9
 				&& Math.hypot(camera.getTrimX(), camera.getTrimY()) > minPoseCorrectionIn) {
-			follower.setPose(new Pose(robot.x() - camera.getTrimX(), robot.y() - camera.getTrimY(), robot.heading()));
-			camera.resetTrim();
-			steadySince = 0;
-			poseCorrections++;
+			resetPose(new Pose(robot.x() - camera.getTrimX(), robot.y() - camera.getTrimY(), robot.heading()));
 		}
+	}
 
-		if (!shooting)
-			feeding = false;
-		else if (isReady())
-			feeding = true;
-
-		telemetry.addData("Launch Distance", distance);
-		// telemetry.addData("Launch MovingTarget", movingTarget);
-		// telemetry.addData("Launch Approach deg", approach);
-		// telemetry.addData("Launch PoseCorrections", poseCorrections);
-		telemetry.addData("Launch Ready", isReady());
+	private void resetPose(Pose pose) {
+		follower.setPose(pose);
+		camera.resetTrim();
+		steadySince = 0;
 	}
 
 	@Override

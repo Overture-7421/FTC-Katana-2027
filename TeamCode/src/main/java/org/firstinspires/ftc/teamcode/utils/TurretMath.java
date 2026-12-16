@@ -47,27 +47,13 @@ public final class TurretMath {
 
     public static double convertToClosestBoundedTurretAngleDegrees(
             double targetAngleDegrees, double currentTotalDegrees, double forwardLimit, double reverseLimit) {
-        double closestOffset = targetAngleDegrees - currentTotalDegrees % 360.0;
-        if (closestOffset > 180.0) {
-            closestOffset -= 360.0;
-        } else if (closestOffset < -180.0) {
-            closestOffset += 360.0;
+        double angle = currentTotalDegrees + wrap180(targetAngleDegrees - currentTotalDegrees);
+        if (angle > forwardLimit) {
+            angle -= 360.0;
+        } else if (angle < reverseLimit) {
+            angle += 360.0;
         }
-
-        double finalOffset = currentTotalDegrees + closestOffset;
-        if ((currentTotalDegrees + closestOffset) % 360.0 == (currentTotalDegrees - closestOffset) % 360.0) {
-            if (finalOffset > 0.0) {
-                finalOffset = currentTotalDegrees - Math.abs(closestOffset);
-            } else {
-                finalOffset = currentTotalDegrees + Math.abs(closestOffset);
-            }
-        }
-        if (finalOffset > forwardLimit) {
-            finalOffset -= 360.0;
-        } else if (finalOffset < reverseLimit) {
-            finalOffset += 360.0;
-        }
-        return finalOffset;
+        return angle;
     }
 
     public static double wrap180(double deg) {

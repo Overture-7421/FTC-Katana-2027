@@ -11,7 +11,8 @@ import org.firstinspires.ftc.teamcode.utils.TurretMath;
 @TeleOp(name = "Turret Calibration", group = "Turret")
 public class TurretCalibration extends CommandOpMode {
 	private OctoQuad octoQuad;
-	private CRServoEx torreta;
+	private CRServoEx leftServo;
+	private CRServoEx rightServo;
 	private final OctoQuad.EncoderDataBlock data = new OctoQuad.EncoderDataBlock();
 
 	private int min1, max1, min2, max2;
@@ -21,7 +22,8 @@ public class TurretCalibration extends CommandOpMode {
 	public void initialize() {
 		super.reset();
 		octoQuad = hardwareMap.get(OctoQuad.class, Turret.OCTOQUAD_NAME);
-		torreta = new CRServoEx(hardwareMap, Turret.SERVO_NAME);
+		leftServo = new CRServoEx(hardwareMap, Turret.LEFT_SERVO_NAME);
+		rightServo = new CRServoEx(hardwareMap, Turret.RIGHT_SERVO_NAME);
 		Turret.configureOctoQuad(octoQuad);
 		resetSeen();
 	}
@@ -29,7 +31,8 @@ public class TurretCalibration extends CommandOpMode {
 	@Override
 	public void run() {
 		double power = -0.3 * gamepad1.left_stick_x;
-		torreta.set(Turret.servoInverted ? -power : power);
+		leftServo.set(Turret.leftServoInverted ? -power : power);
+		rightServo.set(Turret.rightServoInverted ? -power : power);
 
 		octoQuad.readAllEncoderData(data);
 		int p1 = data.positions[Turret.ENCODER1_CHANNEL];
@@ -46,18 +49,18 @@ public class TurretCalibration extends CommandOpMode {
 			max2 = Math.max(max2, p2);
 		}
 
-		double raw1 = TurretMath.encoderDegrees(p1, Turret.encoder1MinUs, Turret.encoder1MaxUs, Turret.encoder1Inverted,
+		double raw1 = TurretMath.encoderDegrees(p1, Turret.encoderMinUs, Turret.encoderMaxUs, Turret.encoder1Inverted,
 				0.0);
-		double raw2 = TurretMath.encoderDegrees(p2, Turret.encoder2MinUs, Turret.encoder2MaxUs, Turret.encoder2Inverted,
+		double raw2 = TurretMath.encoderDegrees(p2, Turret.encoderMinUs, Turret.encoderMaxUs, Turret.encoder2Inverted,
 				0.0);
 		if (gamepad1.x) {
 			offset1 = String.format("%.5f", -TurretMath.wrap180(raw1) / 360.0);
 			offset2 = String.format("%.5f", -TurretMath.wrap180(raw2) / 360.0);
 		}
 
-		double e1 = TurretMath.encoderDegrees(p1, Turret.encoder1MinUs, Turret.encoder1MaxUs, Turret.encoder1Inverted,
+		double e1 = TurretMath.encoderDegrees(p1, Turret.encoderMinUs, Turret.encoderMaxUs, Turret.encoder1Inverted,
 				Turret.encoder1OffsetTurns);
-		double e2 = TurretMath.encoderDegrees(p2, Turret.encoder2MinUs, Turret.encoder2MaxUs, Turret.encoder2Inverted,
+		double e2 = TurretMath.encoderDegrees(p2, Turret.encoderMinUs, Turret.encoderMaxUs, Turret.encoder2Inverted,
 				Turret.encoder2OffsetTurns);
 		double angle = TurretMath.calculateTurretAngleDegrees(e1, e2);
 
@@ -81,7 +84,8 @@ public class TurretCalibration extends CommandOpMode {
 
 	@Override
 	public void end() {
-		torreta.set(0);
+		leftServo.set(0);
+		rightServo.set(0);
 	}
 
 	private void resetSeen() {

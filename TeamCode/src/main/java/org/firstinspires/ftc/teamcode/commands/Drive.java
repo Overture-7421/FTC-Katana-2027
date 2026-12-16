@@ -42,12 +42,12 @@ public class Drive extends CommandBase {
 	@Override
 	public void execute() {
 		boolean isShooting = driver.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > 0.3;
-		// double shooting = isShooting ? shootingMultiplier : 1.0;
+		double speed = isShooting ? shootingMultiplier : speedMultiplier;
 		double turn = isShooting ? shootingTurnMultiplier : turnMultiplier;
 
 		follower.manual(ManualDrive.fieldCentric(
-				driver.getLeftY() * allianceMultiplier * speedMultiplier,
-				-driver.getLeftX() * allianceMultiplier * speedMultiplier,
+				driver.getLeftY() * allianceMultiplier * speed,
+				-driver.getLeftX() * allianceMultiplier * speed,
 				-driver.getRightX() * turn,
 				follower.pose().heading()));
 	}
