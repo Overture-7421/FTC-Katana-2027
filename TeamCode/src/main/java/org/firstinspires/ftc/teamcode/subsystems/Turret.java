@@ -42,11 +42,9 @@ public class Turret extends SubsystemBase {
 	public static double kS = 0.13;
 	public static double kV = 0.164;
 	public static double kSTracking = 0.025;
-	public static double movingSpeedDeg = 10.0;
 	public static double trackingRateDeg = 5.0;
 	public static double maxPower = 1.0;
-	public static double rangeOfErrorDeg = 2.0;
-	public static double holdErrorDeg = 3.0;
+	public static double rangeOfErrorDeg = 3.0;
 	public static double stallPower = 0.25;
 	public static double stallMoveDeg = 2.0;
 	public static double stallSec = 1.0;
@@ -56,7 +54,6 @@ public class Turret extends SubsystemBase {
 	public static double reverseLimitDeg = -180.0;
 	public static double hardLimitMarginDeg = 15.0;
 	public static double turretOffsetX = 3.522;
-	public static double turretOffsetY = 0.0;
 
 	public static double maxEncoder2ResidualDeg = 20.0;
 	public static int pulseSlackUs = 25;
@@ -70,15 +67,10 @@ public class Turret extends SubsystemBase {
 	private final TelemetryManager telemetry = PanelsTelemetry.INSTANCE.getTelemetry();
 
 	private double aimRate = 0.0;
-	private double lastPower = 0.0;
 	private double stallAngle = 0.0;
 	private long stallSince = 0;
 	private long restUntil = 0;
-	private double speed = 0.0;
-	private double speedAngle = 0.0;
-	private long speedTime = 0;
 	private boolean active = false;
-	private boolean settled = false;
 	private double turretAngle = 0.0;
 	private double targetAngle = 0.0;
 	private int badReads = 1000;
@@ -116,20 +108,14 @@ public class Turret extends SubsystemBase {
 
 	@Override
 	public void periodic() {
-		boolean goodRead = readEncoders();
+		readEncoders();
 		long now = System.nanoTime();
-		if (goodRead)
-			measureSpeed(now);
 
 		double power = 0.0;
-		if (!active) {
+		if (!active)
 			controller.reset();
-		} else if (goodRead) {
+		else if (isHealthy())
 			power = limitPower(calculatePower());
-			lastPower = power;
-		} else if (isHealthy()) {
-			power = lastPower;
-		}
 		setPower(protectFromStall(power, now));
 
 		// telemetry.addData("Turret Angle", turretAngle);
@@ -142,34 +128,23 @@ public class Turret extends SubsystemBase {
 	}
 
 	private double calculatePower() {
-		double error = targetAngle - turretAngle;
 		boolean tracking = Math.abs(Math.toDegrees(aimRate)) > trackingRateDeg;
-		updateSettled(error, tracking);
-
 		double power = pidPower(tracking);
 		if (tracking)
 			power += trackingPower();
 		return power;
 	}
 
-	private void updateSettled(double error, boolean tracking) {
-		if (Math.abs(error) < rangeOfErrorDeg || (isStopped() && Math.abs(error) < holdErrorDeg))
-			settled = true;
-		else if (tracking || Math.abs(error) > holdErrorDeg)
-			settled = false;
-	}
-
 	private double pidPower(boolean tracking) {
 		controller.setPID(kP, 0.0, kD);
 		controller.setOpenF(tracking ? 0.0 : kS);
-		controller.setTolerance(settled ? holdErrorDeg : rangeOfErrorDeg);
+		controller.setTolerance(rangeOfErrorDeg);
 		double power = controller.calculate(turretAngle, targetAngle);
 		return controller.atSetPoint() ? 0.0 : power;
 	}
 
 	private double trackingPower() {
-		boolean moving = speed * Math.signum(aimRate) > movingSpeedDeg;
-		return aimRate * kV + Math.signum(aimRate) * (moving ? kSTracking : kS);
+		return aimRate * kV + Math.signum(aimRate) * kSTracking;
 	}
 
 	private double limitPower(double power) {
@@ -198,16 +173,6 @@ public class Turret extends SubsystemBase {
 		rightServo.set(rightServoInverted ? -power : power);
 	}
 
-	private void measureSpeed(long now) {
-		speed = speedTime == 0 ? 0.0 : (turretAngle - speedAngle) / ((now - speedTime) / 1e9);
-		speedAngle = turretAngle;
-		speedTime = now;
-	}
-
-	private boolean isStopped() {
-		return Math.abs(speed) < movingSpeedDeg;
-	}
-
 	public Command goToAngle(double angleDeg) {
 		return new RunCommand(() -> setTargetAngle(angleDeg), this).interruptOn(this::isAtPosition);
 	}
@@ -217,18 +182,14 @@ public class Turret extends SubsystemBase {
 	}
 
 	public Pose getTurretPose(Pose robot) {
-		double cos = Math.cos(robot.heading());
-		double sin = Math.sin(robot.heading());
-		return new Pose(robot.x() + turretOffsetX * cos - turretOffsetY * sin,
-				robot.y() + turretOffsetX * sin + turretOffsetY * cos,
+		return new Pose(robot.x() + turretOffsetX * Math.cos(robot.heading()),
+				robot.y() + turretOffsetX * Math.sin(robot.heading()),
 				robot.heading() + Math.toRadians(turretAngle));
 	}
 
 	public Pose getRobotPose(Pose pivot, double heading) {
-		double cos = Math.cos(heading);
-		double sin = Math.sin(heading);
-		return new Pose(pivot.x() - turretOffsetX * cos + turretOffsetY * sin,
-				pivot.y() - turretOffsetX * sin - turretOffsetY * cos, heading);
+		return new Pose(pivot.x() - turretOffsetX * Math.cos(heading),
+				pivot.y() - turretOffsetX * Math.sin(heading), heading);
 	}
 
 	public void aimAtFieldPosition(Pose robot, Pose target) {
@@ -257,7 +218,7 @@ public class Turret extends SubsystemBase {
 	}
 
 	public boolean isAtPosition() {
-		return isHealthy() && Math.abs(targetAngle - turretAngle) < (settled ? holdErrorDeg : rangeOfErrorDeg);
+		return isHealthy() && Math.abs(targetAngle - turretAngle) < rangeOfErrorDeg;
 	}
 
 	public boolean isHealthy() {
