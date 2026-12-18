@@ -18,25 +18,14 @@ public class Drive extends CommandBase {
 	public static double shootingTurnMultiplier = 0.25;
 
 	private final Follower follower;
-	private final Alliance alliance;
 	private final GamepadEx driver;
-
-	private double allianceMultiplier;
+	private final double allianceMultiplier;
 
 	public Drive(Chassis chassis, Alliance alliance, GamepadEx driver) {
 		this.follower = chassis.getFollower();
-		this.alliance = alliance;
 		this.driver = driver;
+		allianceMultiplier = alliance == Alliance.Blue ? -1 : 1;
 		addRequirements(chassis);
-	}
-
-	@Override
-	public void initialize() {
-		if (alliance == Alliance.Blue) {
-			allianceMultiplier = -1;
-		} else {
-			allianceMultiplier = 1;
-		}
 	}
 
 	@Override

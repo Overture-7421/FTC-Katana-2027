@@ -20,7 +20,6 @@ public class Hive {
 	public static final double TAG_TILT_SHIFT = 0.75;
 	public static final double[] TAG_OFFSETS = { -6.50, -2.75, 2.75, 6.50 };
 
-	public static final double CELL_HEIGHT = 58.04;
 	public static final double UP_TAG_HEIGHT = 49.79;
 	public static final double DOWN_TAG_HEIGHT = 35.51;
 
