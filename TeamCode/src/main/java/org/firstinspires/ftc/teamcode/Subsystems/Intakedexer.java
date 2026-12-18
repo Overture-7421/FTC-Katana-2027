@@ -3,8 +3,6 @@ package org.firstinspires.ftc.teamcode.subsystems;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
 import com.bylazar.configurables.annotations.Configurable;
-import com.bylazar.telemetry.PanelsTelemetry;
-import com.bylazar.telemetry.TelemetryManager;
 import com.qualcomm.robotcore.hardware.ColorRangeSensor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.command.Command;
@@ -28,7 +26,6 @@ public class Intakedexer extends SubsystemBase {
 	private final MotorEx indexer;
 	private final ServoEx brake;
 	private final ColorRangeSensor upperSensor;
-	private final TelemetryManager telemetry = PanelsTelemetry.INSTANCE.getTelemetry();
 
 	private boolean intaking = false;
 	private boolean shooting = false;
@@ -67,8 +64,6 @@ public class Intakedexer extends SubsystemBase {
 			intake.set(0);
 			indexer.set(0);
 		}
-
-		// telemetry.addData("Intake UpperFull", isUpperFull());
 	}
 
 	public Command intake() {

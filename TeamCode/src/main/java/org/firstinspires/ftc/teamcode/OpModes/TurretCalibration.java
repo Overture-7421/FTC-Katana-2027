@@ -49,19 +49,15 @@ public class TurretCalibration extends CommandOpMode {
 			max2 = Math.max(max2, p2);
 		}
 
-		double raw1 = TurretMath.encoderDegrees(p1, Turret.encoderMinUs, Turret.encoderMaxUs, Turret.encoder1Inverted,
-				0.0);
-		double raw2 = TurretMath.encoderDegrees(p2, Turret.encoderMinUs, Turret.encoderMaxUs, Turret.encoder2Inverted,
-				0.0);
+		double raw1 = Turret.encoderDegrees(p1, Turret.encoder1Inverted, 0.0);
+		double raw2 = Turret.encoderDegrees(p2, Turret.encoder2Inverted, 0.0);
 		if (gamepad1.x) {
 			offset1 = String.format("%.5f", -TurretMath.wrap180(raw1) / 360.0);
 			offset2 = String.format("%.5f", -TurretMath.wrap180(raw2) / 360.0);
 		}
 
-		double e1 = TurretMath.encoderDegrees(p1, Turret.encoderMinUs, Turret.encoderMaxUs, Turret.encoder1Inverted,
-				Turret.encoder1OffsetTurns);
-		double e2 = TurretMath.encoderDegrees(p2, Turret.encoderMinUs, Turret.encoderMaxUs, Turret.encoder2Inverted,
-				Turret.encoder2OffsetTurns);
+		double e1 = Turret.encoderDegrees(p1, Turret.encoder1Inverted, Turret.encoder1OffsetTurns);
+		double e2 = Turret.encoderDegrees(p2, Turret.encoder2Inverted, Turret.encoder2OffsetTurns);
 		double angle = TurretMath.calculateTurretAngleDegrees(e1, e2);
 
 		telemetry.addData("CRC ok", data.crcOk);

@@ -26,7 +26,6 @@ public class Camera extends SubsystemBase {
 	public static double maxHeightErrorIn = 5.0;
 	public static int framesToSwitch = 6;
 
-	public static boolean useTrim = true;
 	public static double trimBlend = 0.1;
 	public static double maxTrimIn = 12.0;
 	public static int framesToAcquire = 3;
@@ -45,7 +44,6 @@ public class Camera extends SubsystemBase {
 	private Hive.Tilt tilt;
 	private int votes = 0;
 	private int tagsSeen = 0;
-	private double lastTagHeight = 0.0;
 	private double lastHeightSum = 0.0;
 	private double trimX = 0.0;
 	private double trimY = 0.0;
@@ -73,14 +71,7 @@ public class Camera extends SubsystemBase {
 	@Override
 	public void periodic() {
 		readTags();
-
-		// telemetry.addData("Camera Tilt", tilt);
 		telemetry.addData("Camera Tags", tagsSeen);
-		// telemetry.addData("Camera TagHeight", lastTagHeight);
-		// telemetry.addData("Camera TrimX", trimX);
-		// telemetry.addData("Camera TrimY", trimY);
-		// telemetry.addData("Camera Acquiring", largeFrames >= framesToAcquire);
-		// telemetry.addData("Camera HeadingError deg", headingErrorDeg);
 	}
 
 	public Hive.Tilt getTilt() {
@@ -156,7 +147,6 @@ public class Camera extends SubsystemBase {
 			if (!own && !heightKnown)
 				continue;
 			heightSum += height;
-			lastTagHeight = height;
 
 			Pose tagPose = Hive.getTagPose(id, own ? tilt : seenTilt);
 			if (tagsSeen < seen.length) {
@@ -224,12 +214,6 @@ public class Camera extends SubsystemBase {
 	}
 
 	private void updateTrim(double errorX, double errorY) {
-		if (!useTrim) {
-			trimX = 0.0;
-			trimY = 0.0;
-			return;
-		}
-
 		if (!trimActive)
 			return;
 
@@ -257,16 +241,10 @@ public class Camera extends SubsystemBase {
 			return;
 
 		Hive.Tilt seen = audienceUp > scoringUp ? Hive.Tilt.AudienceUp : Hive.Tilt.ScoringUp;
-		if (seen == tilt) {
+		votes = seen == tilt ? 0 : votes + 1;
+		if (votes >= framesToSwitch) {
 			votes = 0;
-			return;
+			tilt = seen;
 		}
-
-		votes++;
-		if (votes < framesToSwitch)
-			return;
-
-		votes = 0;
-		tilt = seen;
 	}
 }

@@ -31,7 +31,6 @@ public class Launch extends CommandBase {
 	public static double maxApproachAngleDeg = 80.0;
 	public static double maxTrimSpeed = 10.0;
 	public static double maxTrimOmega = 0.5;
-	public static boolean correctPose = true;
 	public static double poseCorrectionTime = 0.5;
 	public static double minPoseCorrectionIn = 1.0;
 	public static double maxTurretRateDeg = 30.0;
@@ -167,14 +166,14 @@ public class Launch extends CommandBase {
 		camera.setTrimActive(steady);
 
 		calmLoops = robotSlow && Math.abs(turretRate) < maxTurretRateDeg ? calmLoops + 1 : 0;
-		if (correctPose && calmLoops >= calmLoopsToFix && camera.hasHeadingFix())
+		if (calmLoops >= calmLoopsToFix && camera.hasHeadingFix())
 			resetPose(turret.getRobotPose(camera.getPivotFix(), robot.heading() - camera.getHeadingError()));
 
 		if (!steady || !camera.hasTags()) {
 			steadySince = 0;
 		} else if (steadySince == 0) {
 			steadySince = System.nanoTime();
-		} else if (correctPose && System.nanoTime() - steadySince > poseCorrectionTime * 1e9
+		} else if (System.nanoTime() - steadySince > poseCorrectionTime * 1e9
 				&& Math.hypot(camera.getTrimX(), camera.getTrimY()) > minPoseCorrectionIn) {
 			resetPose(new Pose(robot.x() - camera.getTrimX(), robot.y() - camera.getTrimY(), robot.heading()));
 		}

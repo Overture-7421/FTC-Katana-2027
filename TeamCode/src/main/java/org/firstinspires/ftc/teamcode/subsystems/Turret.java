@@ -52,7 +52,6 @@ public class Turret extends SubsystemBase {
 
 	public static double forwardLimitDeg = 180.0;
 	public static double reverseLimitDeg = -180.0;
-	public static double hardLimitMarginDeg = 15.0;
 	public static double turretOffsetX = 3.522;
 
 	public static double maxEncoder2ResidualDeg = 20.0;
@@ -118,10 +117,6 @@ public class Turret extends SubsystemBase {
 			power = limitPower(calculatePower());
 		setPower(protectFromStall(power, now));
 
-		// telemetry.addData("Turret Angle", turretAngle);
-		// telemetry.addData("Turret Target", targetAngle);
-		// telemetry.addData("Turret Power", power);
-		// telemetry.addData("Turret AimRate deg/s", Math.toDegrees(aimRate));
 		telemetry.addData("Turret Health",
 				now < restUntil ? "STALLED, RETRYING" : isHealthy() ? "OK" : "FAULT: " + lastFault);
 		aimRate = 0.0;
@@ -148,12 +143,7 @@ public class Turret extends SubsystemBase {
 	}
 
 	private double limitPower(double power) {
-		power = Range.clip(power, -maxPower, maxPower);
-		if (turretAngle > forwardLimitDeg + hardLimitMarginDeg)
-			power = Math.min(power, 0.0);
-		if (turretAngle < reverseLimitDeg - hardLimitMarginDeg)
-			power = Math.max(power, 0.0);
-		return power;
+		return Range.clip(power, -maxPower, maxPower);
 	}
 
 	private double protectFromStall(double power, long now) {
@@ -237,10 +227,8 @@ public class Turret extends SubsystemBase {
 		if (!pulseInRange(pulse2, encoderMinUs, encoderMaxUs))
 			return fault("encoder 2 no signal / out of range");
 
-		double encoder1Deg = TurretMath.encoderDegrees(pulse1, encoderMinUs, encoderMaxUs, encoder1Inverted,
-				encoder1OffsetTurns);
-		double encoder2Deg = TurretMath.encoderDegrees(pulse2, encoderMinUs, encoderMaxUs, encoder2Inverted,
-				encoder2OffsetTurns);
+		double encoder1Deg = encoderDegrees(pulse1, encoder1Inverted, encoder1OffsetTurns);
+		double encoder2Deg = encoderDegrees(pulse2, encoder2Inverted, encoder2OffsetTurns);
 
 		double angle = TurretMath.calculateTurretAngleDegrees(encoder1Deg, encoder2Deg);
 		if (Math.abs(TurretMath.encoder2ResidualDegrees(angle, encoder2Deg)) > maxEncoder2ResidualDeg) {
@@ -253,6 +241,10 @@ public class Turret extends SubsystemBase {
 		turretAngle = angle;
 		badReads = 0;
 		return true;
+	}
+
+	public static double encoderDegrees(int pulseUs, boolean inverted, double offsetTurns) {
+		return TurretMath.encoderDegrees(pulseUs, encoderMinUs, encoderMaxUs, inverted, offsetTurns);
 	}
 
 	private boolean fault(String why) {
